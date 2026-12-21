@@ -1,0 +1,23 @@
+/* additional custom css */
+.notification {
+    border: 1px solid lightgray;
+    padding: 1rem;
+}
+
+.notification.info {
+    background-color: lightblue;
+}
+
+.notification.success {
+    background-color: lightgreen;
+}
+
+.notification.error {
+    background-color: lightcoral;
+}
+
+
+/* extensions and overides to existing styles */
+input, textarea {
+    border: 1px solid;
+}
