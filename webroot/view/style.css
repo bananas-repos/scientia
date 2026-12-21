@@ -1,5 +1,7 @@
 /* additional custom css */
-
+body {
+    max-width: 90%;
+}
 /* extensions and overides to existing styles */
 input, textarea {
     border: 1px solid;

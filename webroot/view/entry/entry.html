@@ -15,10 +15,10 @@
 <?php } ?>
 </p>
 <?php if(!empty($TemplateData['data'])) { ?>
-<p>Created: <?php echo $TemplateData['data']['created'] ?? ''; ?>, Updated: <?php echo $TemplateData['data']['modified'] ?? ''; ?></p>
+<p><?php echo $i18n->t('text.created'); ?>: <?php echo $TemplateData['data']['created'] ?? ''; ?>, <?php echo $i18n->t('text.updated'); ?>: <?php echo $TemplateData['data']['modified'] ?? ''; ?></p>
 <?php } ?>
 <form method="post">
-    <textarea rows="25" placeholder="write here" name="fdata[entry]"><?php echo $TemplateData['data']['body'] ?? ''; ?></textarea>
+    <textarea rows="25" placeholder="<?php echo $i18n->t('form.entry.body.placeholder'); ?>" name="fdata[entry]"><?php echo $TemplateData['data']['body'] ?? ''; ?></textarea>
     <input type="submit" name="submitForm" value="<?php echo $i18n->t('form.button.save'); ?>">
     <input type="checkbox" name="deleteEntry" value="yes" /> <small style="color: indianred"><?php echo $i18n->t('form.checkbox.deleteentry'); ?></small>
 </form>
