@@ -1,6 +1,5 @@
 + search
-++ filter by date and if available by category
-+ categories with colors
+++ filter by date
 + PHP Better API
 + Go client improvements
 ++ local storage and sync

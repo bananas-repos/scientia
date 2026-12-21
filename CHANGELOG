@@ -2,6 +2,7 @@
     + Config change. Important breaking changes. See upgrade-from-1.1.md for more details.
     + Updated: README.md
     + Updated: upgrade-from-1.0.md file for better reading
+    + Updated: api.md
     + Fixed: Search. Works now everywhere.
     + Added: Simple page title to see where it is at.
 
