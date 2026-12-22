@@ -5,7 +5,7 @@ Read entries by creating a `GET` request.
 ## All entries
 
 ```
-GET http://your-domain.tld/path/to/scientia/get.php?p=list
+GET http://your-domain.tld/path/to/scientia/read.php?p=list
 Content-Type: application/json; charset=utf-8
 Accept: application/json
 HTTP_X_ASL: "YOUR-KEY"
@@ -33,7 +33,7 @@ HTTP_X_ASL: "YOUR-KEY"
 ## Entry by id
 
 ```
-GET http://your-domain.tld/path/to/scientia/get.php?p=entry&id=<ENTRY-ID>
+GET http://your-domain.tld/path/to/scientia/read.php?p=entry&id=<ENTRY-ID>
 Content-Type: application/json; charset=utf-8
 Accept: application/json
 HTTP_X_ASL: "YOUR-KEY"

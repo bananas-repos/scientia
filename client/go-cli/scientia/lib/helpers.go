@@ -8,7 +8,7 @@ import (
 /**
  * scientia
  *
- * Copyright 2023 - 2024 Johannes Keßler
+ * Copyright 2023 - 2026 Johannes Keßler
  *
  * https://www.bananas-playground.net/projekt/scientia/
  *
@@ -26,7 +26,7 @@ import (
  * along with this program.  If not, see http://www.gnu.org/licenses/gpl-3.0.
  */
 
-const Version string = "1.0"
+const Version string = "1.1"
 const Website string = "https://www.bananas-playground.net/projekt/scientia/"
 
 // ErrorCheck if error then display it with an addition message

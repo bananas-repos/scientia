@@ -15,6 +15,12 @@ Add the following line to your config file: `const LOGFILE = PATH_LOG.'/scientia
 
 Rename the directory `systemout` to `log`.
 
+# File changes
+
+The file `api.php` has been dropped and replaced with dedicated `read.php` and `add.php`. You can savely remove `api.php`.
+
+Remember to update any client you have to this URL change.
+
 # Database changes
 
 Run the following SQL to alter your existing database.

@@ -21,7 +21,7 @@
  */
 
 /**
- * get endpoint. Accepts only GET and returns data
+ * read endpoint. Accepts only GET and returns data
  */
 
 mb_http_output('UTF-8');

@@ -1,13 +1,17 @@
 package cmd
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
+	"net/http"
+	"os"
+	Helper "scientia/lib"
+
 	"github.com/adrg/xdg"
 	"github.com/spf13/cobra"
 	"gopkg.in/yaml.v3"
-	"os"
-	Helper "scientia/lib"
 )
 
 /**
@@ -41,7 +45,7 @@ var FlagDebug bool
 type ConfigStruct struct {
 	Endpoint struct {
 		Add   string `yaml:"add"`
-		Get   string `yaml:"get"`
+		Read   string `yaml:"read"`
 		Secret string `yaml:"secret"`
 	} `yaml:"endpoint"`
 }
@@ -116,13 +120,56 @@ func loadConfig() {
 	err = decoder.Decode(&ScientiaConfig)
 	Helper.ErrorCheck(err, "Can not decode config file")
 
-	if ScientiaConfig.Endpoint.Add == "" || ScientiaConfig.Endpoint.Get == "" || ScientiaConfig.Endpoint.Secret == "" {
+	if ScientiaConfig.Endpoint.Add == "" || ScientiaConfig.Endpoint.Read == "" || ScientiaConfig.Endpoint.Secret == "" {
 		fmt.Println("WARNING Empty or outdated config?")
 	}
 
 	if FlagDebug {
 		fmt.Println("DEBUG Add endpoint: " + ScientiaConfig.Endpoint.Add)
-		fmt.Println("DEBUG Get endpoint: " + ScientiaConfig.Endpoint.Get)
+		fmt.Println("DEBUG Get endpoint: " + ScientiaConfig.Endpoint.Read)
 		fmt.Println("DEBUG Secret: " + ScientiaConfig.Endpoint.Secret)
 	}
+}
+
+// Make an request to the ScientiaConfig.Endpoint.Read endppoint
+func getEndpointRequest(params string) GetResponse {
+	if FlagVerbose {
+		fmt.Println("Starting to request get endpoint")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, ScientiaConfig.Endpoint.Read + params, nil)
+	Helper.ErrorCheck(err, "Can not create http request")
+	// We need to set the content type from the writer, it includes necessary boundary as well
+	req.Header.Set("User-Agent", "scientiaAgent/1.0")
+	req.Header.Set("X-ASL", ScientiaConfig.Endpoint.Secret)
+
+	// Do the request
+	client := &http.Client{}
+	response, err := client.Do(req)
+	Helper.ErrorCheck(err, "GET request failed")
+
+	responseBody, err := io.ReadAll(response.Body)
+	Helper.ErrorCheck(err, "Can not read response body")
+
+	if FlagVerbose {
+		fmt.Println("Request done")
+	}
+	if FlagDebug {
+		fmt.Printf("DEBUG Response status code: %d\n", response.StatusCode)
+		fmt.Printf("DEBUG Response headers: %#v\n", response.Header)
+		fmt.Println("DEBUG Response body:\n", string(responseBody))
+	}
+
+	returnResponse := GetResponse{}
+	if response.StatusCode != 200 {
+		returnResponse = GetResponse {
+			Message: "Status not as expected.",
+			Status: response.StatusCode,
+			Data: []GetResponseEntry{}}
+	} else {
+		err := json.Unmarshal([]byte(responseBody), &returnResponse)
+		Helper.ErrorCheck(err, "Can not parse return json")
+	}
+
+	return returnResponse
 }
