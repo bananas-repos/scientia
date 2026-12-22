@@ -28,17 +28,32 @@ Update your server it with the secret, which is randomly created.
 
 Read from a file `$ scientia add file.txt` or piped `$ cat file.txt | scientia-cli add`
 
+## List
+
+To get a complete list use `$ scientia list`. It will return all available entries and their first
+100 chars.
+
+## Read an entry
+
+Use `$ scientia read <ID>` to get the complete content of an entry. The ID comes from the result of the `list` command.
+
 # Commandline arguments
 
 ```
+cognizance, insight, knowledge. A client to scientia.
+More information: https://www.bananas-playground.net/projekt/scientia/
+
 Usage:
   scientia [flags]
   scientia [command]
 
 Available Commands:
-  add         Add a new entry and return the URL
+  add         Add a new entry and get the URL returned
   config      Modify config
+  edit        Modify an entry by its ID
   help        Help about any command
+  list        List all available entries
+  read        Read an entry by id
 
 Flags:
       --debug     Add debug output

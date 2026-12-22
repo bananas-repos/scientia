@@ -73,8 +73,7 @@ var ScientiaConfigFile = ScientiaConfigPath + "/scientia.yaml"
 var rootCmd = &cobra.Command{
 	Use:   "scientia",
 	Short: "scientia client",
-	Long: `cognizance, insight, knowledge.
-A client to scientia.
+	Long: `cognizance, insight, knowledge. A client to scientia.
 More information: https://www.bananas-playground.net/projekt/scientia/`,
 	Run: func(cmd *cobra.Command, args []string) {
 		// display help if no arguments are given

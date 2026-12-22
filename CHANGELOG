@@ -5,6 +5,8 @@
     + Updated: README.md
     + Updated: upgrade-from-1.0.md file for better reading
     + Updated: api.md
+    + Updated: go-cli client. Needs config update. Backup your old config and create a new one with the config command
+               provided. Update the new config with your secret.
 
 1.1 Atlas - 2024-06-29
     + Config change: i18n. See upgrade-from-1.0.md for more details.
