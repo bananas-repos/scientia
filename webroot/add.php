@@ -55,28 +55,6 @@ date_default_timezone_set(TIMEZONE);
 # required libs
 require_once('lib/summoner.class.php');
 
-if(DEBUG) Summoner::sysLog("[DEBUG] Dump SERVER ".Summoner::cleanForLog($_SERVER));
-## check if request is valid
-$_create = false;
-$filteredData = '';
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && $_SERVER['CONTENT_TYPE'] === 'application/json; charset=UTF-8') {
-    $payload = json_decode(file_get_contents('php://input'), true);
-    if(DEBUG) Summoner::sysLog("[DEBUG] Dump payload ".Summoner::sysLog($payload));
-    if(!empty($payload)) {
-        if(isset($payload['asl']) && !empty($payload['asl'])
-            && isset($payload['data']) && !empty($payload['data'])
-            && isset(UPLOAD_SECRET[$payload['asl']])
-        ) {
-            if(DEBUG) Summoner::sysLog("[DEBUG] Valid payload so far");
-            $filteredData = filter_var($payload['data'],FILTER_SANITIZE_FULL_SPECIAL_CHARS);
-            if(!empty($filteredData)) {
-                if(DEBUG) Summoner::sysLog("[DEBUG] Validated payload");
-                $_create = true;
-            }
-        }
-    }
-}
-
 ## default response
 $contentType = 'Content-Type: application/json; charset=utf-8';
 $httpResponseCode = 200;
@@ -85,7 +63,39 @@ $contentBody = array(
     'status' => $httpResponseCode
 );
 
-## break here secret empty or false
+if(DEBUG) Summoner::sysLog("[DEBUG] Dump SERVER ".Summoner::cleanForLog($_SERVER));
+## check if request is valid
+$_create = false;
+$filteredData = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $_SERVER['CONTENT_TYPE'] === 'application/json; charset=UTF-8') {
+    $payload = json_decode(file_get_contents('php://input'), true);
+    if(DEBUG) Summoner::sysLog("[DEBUG] Dump payload ".Summoner::cleanForLog($payload));
+    if(!empty($payload)) {
+        if(!empty($payload['asl']) && !empty($payload['data']) && isset(UPLOAD_SECRET[$payload['asl']])
+        ) {
+            if(DEBUG) Summoner::sysLog("[DEBUG] Valid payload so far");
+            $filteredData = filter_var($payload['data'],FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+            if(!empty($filteredData)) {
+                if(DEBUG) Summoner::sysLog("[DEBUG] Validated payload");
+                $_create = true;
+            }
+        } else {
+            $httpResponseCode = 401;
+            $contentBody = array(
+                'message' => 'Can not authenticate',
+                'status' => $httpResponseCode
+            );
+        }
+    } else {
+        $httpResponseCode = 400;
+        $contentBody = array(
+            'message' => 'Invalid payload',
+            'status' => $httpResponseCode
+        );
+    }
+}
+
+## break here if something is wrong
 if($_create === false) {
     header('X-PROVIDED-BY: scientia');
     header($contentType);

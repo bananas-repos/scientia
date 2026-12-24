@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log"
 	"net/http"
 	"os"
 	Helper "scientia/lib"
@@ -44,13 +45,14 @@ var FlagDebug bool
 // ConfigStruct file struct
 type ConfigStruct struct {
 	Endpoint struct {
-		Add   string `yaml:"add"`
-		Read   string `yaml:"read"`
+		Add string `yaml:"add"`
+		Read string `yaml:"read"`
+		Edit string `yaml:"edit"`
 		Secret string `yaml:"secret"`
 	} `yaml:"endpoint"`
 }
 
-// GetResponse struct for the get.php request
+// GetResponse struct for the a GET request
 type GetResponse struct {
 	Data []GetResponseEntry `json:"data"`
 	Status int `json:"status"`
@@ -133,7 +135,7 @@ func loadConfig() {
 // Make an request to the ScientiaConfig.Endpoint.Read endppoint
 func getEndpointRequest(params string) GetResponse {
 	if FlagVerbose {
-		fmt.Println("Starting to request get endpoint")
+		fmt.Println("Starting to request read endpoint. ", ScientiaConfig.Endpoint.Read + params)
 	}
 
 	req, err := http.NewRequest(http.MethodGet, ScientiaConfig.Endpoint.Read + params, nil)
@@ -161,14 +163,12 @@ func getEndpointRequest(params string) GetResponse {
 
 	returnResponse := GetResponse{}
 	if response.StatusCode != 200 {
-		returnResponse = GetResponse {
-			Message: "Status not as expected.",
-			Status: response.StatusCode,
-			Data: []GetResponseEntry{}}
-	} else {
-		err := json.Unmarshal([]byte(responseBody), &returnResponse)
-		Helper.ErrorCheck(err, "Can not parse return json")
+		log.Fatal("Request status not as expected. ", response.StatusCode)
 	}
+
+	err = json.Unmarshal([]byte(responseBody), &returnResponse)
+	Helper.ErrorCheck(err, "Can not parse return json.")
+
 
 	return returnResponse
 }

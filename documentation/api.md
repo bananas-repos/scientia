@@ -32,6 +32,9 @@ HTTP_X_ASL: "YOUR-KEY"
 
 ## Entry by id
 
+Retrive the full entry by requesting it with the ID. The return json is similar to the list
+response, but with only one entry.
+
 ```
 GET http://your-domain.tld/path/to/scientia/read.php?p=entry&id=<ENTRY-ID>
 Content-Type: application/json; charset=utf-8
@@ -84,7 +87,48 @@ Content-Type: application/json
 ```
 Content-Type: application/json
 {
-	"message": "Something went wrong. HASHCODE",
+	"message": "Something went wrong.",
+	"status": 500
+}
+```
+
+# Update
+
+Update the content of the given ID with the data provided in the `PUT` request. This will OVEWRITE the contents!
+
+## PUT Request
+
+```
+PUT http://your-domain.tld/path/to/scientia/add.php
+Content-Type: application/json; charset=utf-8
+Accept: application/json
+
+{
+	"asl": "YOUR-KEY",
+	"data":
+	    {
+	        "ident":"ENTRY ID",
+	        "body":"ENTRY TEXT"
+        }
+}
+```
+
+## Response success
+
+```
+Content-Type: application/json
+{
+	"message": "Success",
+	"status": 200
+}
+```
+
+## Response failure
+
+```
+Content-Type: application/json
+{
+	"message": "Something went wrong.",
 	"status": 500
 }
 ```

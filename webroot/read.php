@@ -56,11 +56,13 @@ date_default_timezone_set(TIMEZONE);
 require_once('lib/summoner.class.php');
 
 # validate key
+/*
 if(!isset($_SERVER['HTTP_X_ASL']) || empty($_SERVER['HTTP_X_ASL']) || !isset(UPLOAD_SECRET[$_SERVER['HTTP_X_ASL']])) {
     header('X-PROVIDED-BY: scientia');
     http_response_code(400);
     exit();
 }
+*/
 
 
 $_requestMode = "list";
@@ -97,7 +99,18 @@ $Entry = new Entry($DB);
 switch($_requestMode) {
     case "entry":
         if(!empty($_id)) {
-            $contentBody['data'][] = $Entry->loadById($_id);
+            // it can be only one, but the [] makes it compatibl with other requests and responses
+            $_d = $Entry->loadById($_id);
+            if(!empty($_d)) {
+                $contentBody['data'][] = $_d;
+            } else {
+                $httpResponseCode = 404;
+                $contentBody = array (
+                    'data' => array(),
+                    'message' => '',
+                    'status' => $httpResponseCode
+                );
+            }
         }
     break;
 

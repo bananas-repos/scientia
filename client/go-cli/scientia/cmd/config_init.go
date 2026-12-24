@@ -75,6 +75,7 @@ func initConfig() {
 		fmt.Fprintf(newConfig, "endpoint:\n")
 		fmt.Fprintf(newConfig, "  add: \"http://your-scientia-endpoi.nt/add.php\"\n")
 		fmt.Fprintf(newConfig, "  read: \"http://your-scientia-endpoi.nt/read.php\"\n")
+		fmt.Fprintf(newConfig, "  edit: \"http://your-scientia-endpoi.nt/edit.php\"\n")
 		fmt.Fprintf(newConfig, "  secret: \"%s\"\n", Helper.RandStringBytes(50))
 
 		fmt.Println("Created a new default config file. Please use the edit command to update it with your settings.")
