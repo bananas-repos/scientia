@@ -1,5 +1,4 @@
 + search
 ++ filter by date
-+ PHP Better API
-+ Go client improvements
++ go-client
 ++ local storage and sync
