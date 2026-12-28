@@ -4,12 +4,13 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
-	"github.com/spf13/cobra"
 	"io"
 	"log"
 	"net/http"
 	"os"
 	Helper "scientia/lib"
+
+	"github.com/spf13/cobra"
 )
 
 
@@ -115,6 +116,7 @@ func upload(payload string) Response {
 
 	responseBody, err := io.ReadAll(response.Body)
 	Helper.ErrorCheck(err, "Can not read response body")
+	defer response.Body.Close()
 
 	if FlagVerbose {
 		fmt.Println("Request done")

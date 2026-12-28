@@ -151,6 +151,7 @@ func getEndpointRequest(params string) GetResponse {
 
 	responseBody, err := io.ReadAll(response.Body)
 	Helper.ErrorCheck(err, "Can not read response body")
+	defer response.Body.Close()
 
 	if FlagVerbose {
 		fmt.Println("Request done")
