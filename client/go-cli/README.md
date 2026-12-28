@@ -21,12 +21,14 @@ Or use the Makefile with just `make` to build the binary.
 
 At first usage you need to create the config and the individual secret.
 Run `$ scientia config init` to create the default config file.
-The path to the config file is printed. Use `scientia config edit` to edit at least the host setting.
-Update your server it with the secret, which is randomly created.
+The path to the config file is printed. Use `scientia config edit` to edit and change the URL to match your scientia
+install.
+
+Update your scientia server install with the secret, which is randomly created.
 
 ## Create
 
-Read from a file `$ scientia add file.txt` or piped `$ cat file.txt | scientia-cli add`
+Read from a file `$ scientia add file.txt` or piped `$ cat file.txt | scientia-cli add`.
 
 ## List
 
@@ -36,6 +38,12 @@ To get a complete list use `$ scientia list`. It will return all available entri
 ## Read an entry
 
 Use `$ scientia read <ID>` to get the complete content of an entry. The ID comes from the result of the `list` command.
+
+## Edit an entry
+
+Use `$ scientia edit <ID>` to download and edit the contents of this entry. It launches your defined `EDITOR`. Save
+and close the editor. After that the changed content is uploaded and saved.
+
 
 # Commandline arguments
 
