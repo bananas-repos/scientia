@@ -121,8 +121,9 @@ if(!empty($do)) {
 else {
     if(DEBUG) Summoner::sysLog("[DEBUG] Can not update entry ".Summoner::cleanForLog($filteredData)." ".Summoner::cleanForLog($filteredId));
     Summoner::sysLog("[ERROR] Can not update entry.");
+    $httpResponseCode = 500;
     $contentBody['message'] = "Something went wrong.";
-    $contentBody['status'] = 500;
+    $contentBody['status'] = $httpResponseCode;
 }
 
 # return

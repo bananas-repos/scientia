@@ -121,8 +121,9 @@ if(!empty($do)) {
 else {
     if(DEBUG) Summoner::sysLog("[DEBUG] Can not create new entry ".Summoner::cleanForLog($filteredData));
     Summoner::sysLog("[ERROR] Can not create new entry.");
+    $httpResponseCode = 500;
     $contentBody['message'] = "Something went wrong.";
-    $contentBody['status'] = 500;
+    $contentBody['status'] = $httpResponseCode;
 }
 
 # return

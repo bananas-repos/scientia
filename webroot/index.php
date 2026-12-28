@@ -53,6 +53,15 @@ require_once('lib/summoner.class.php');
 require_once('lib/i18n.class.php');
 
 Summoner::simpleAuth();
+session_set_cookie_params([
+    'httponly' => true,
+    'secure' => isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+    'samesite' => 'Strict'
+]);
+session_start();
+if (!isset($_SESSION['scientia_csrf']) || !is_string($_SESSION['scientia_csrf'])) {
+    $_SESSION['scientia_csrf'] = bin2hex(random_bytes(32));
+}
 
 # i18n
 $i18n = new I18n();
