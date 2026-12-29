@@ -1,4 +1,5 @@
-+ ignorewords
-+ PHP better logging
-+ PHP Better API
-+ Go client improvements
++ search
+++ filter by date
++ go-client
+++ local storage and sync
++ compatible charset for mysql and mariadb

@@ -3,10 +3,10 @@ package cmd
 import (
 	"errors"
 	"fmt"
-	"github.com/kirsle/configdir"
-	"github.com/spf13/cobra"
 	"os"
 	Helper "scientia/lib"
+
+	"github.com/spf13/cobra"
 )
 
 /**
@@ -16,15 +16,22 @@ import (
  *
  * https://www.bananas-playground.net/projekt/scientia/
  *
- *
  * This program is free software: you can redistribute it and/or modify
- * it under the terms of the COMMON DEVELOPMENT AND DISTRIBUTION LICENSE
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
  *
- * You should have received a copy of the
- * COMMON DEVELOPMENT AND DISTRIBUTION LICENSE (CDDL) Version 1.0
- * along with this program.  If not, see http://www.sun.com/cddl/cddl.html
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see http://www.gnu.org/licenses/gpl-3.0.
  */
 
+// Subcommand of config
+// to init the config with default values.
 
 func init() {
 	configCmd.AddCommand(configInitCmd)
@@ -43,12 +50,14 @@ var configInitCmd = &cobra.Command {
 
 // initConfig which creates the default config file
 func initConfig() {
-	err := configdir.MakePath(ScientiaConfigPath) // Ensure it exists.
-	Helper.ErrorCheck(err, "No $HOME/.config/scientia directory available?")
+	if _, err := os.Stat(ScientiaConfigPath); os.IsNotExist(err) {
+		err := os.MkdirAll(ScientiaConfigPath, os.ModePerm);
+		Helper.ErrorCheck(err, "No $HOME/.config/scientia directory available?")
+	}
 
 	if FlagDebug {
 		fmt.Printf("DEBUG Local user config path: %s\n", ScientiaConfigPath)
-		fmt.Printf("DEBUG Local user config file: %s\n", ScientiaConfigPath)
+		fmt.Printf("DEBUG Local user config file: %s\n", ScientiaConfigFile)
 	}
 
 	if _, err := os.Stat(ScientiaConfigFile); errors.Is(err, os.ErrNotExist) {
@@ -64,7 +73,9 @@ func initConfig() {
 		fmt.Fprintf(newConfig, "# See %s for more details.\n", Helper.Website)
 		fmt.Fprintf(newConfig, "# Version: %s\n", Helper.Version)
 		fmt.Fprintf(newConfig, "endpoint:\n")
-		fmt.Fprintf(newConfig, "  url: \"http://your-scientia-endpoi.nt/api.php\"\n")
+		fmt.Fprintf(newConfig, "  add: \"https://your-scientia-endpoi.nt/add.php\"\n")
+		fmt.Fprintf(newConfig, "  read: \"https://your-scientia-endpoi.nt/read.php\"\n")
+		fmt.Fprintf(newConfig, "  edit: \"https://your-scientia-endpoi.nt/edit.php\"\n")
 		fmt.Fprintf(newConfig, "  secret: \"%s\"\n", Helper.RandStringBytes(50))
 
 		fmt.Println("Created a new default config file. Please use the edit command to update it with your settings.")

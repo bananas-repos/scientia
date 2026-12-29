@@ -8,4 +8,5 @@ scientia:
 devbuild: clean scientia
 
 clean:
-	rm -f scientia
+	@echo "Remove scientia build"
+	@rm -f scientia

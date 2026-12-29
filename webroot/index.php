@@ -2,17 +2,22 @@
 /**
  * scientia
  *
- * Copyright 2023 - 2024 Johannes Keßler
+ * Copyright 2023 - 2026 Johannes Keßler
  *
  * https://www.bananas-playground.net/projekt/scientia/
  *
- *
  * This program is free software: you can redistribute it and/or modify
- * it under the terms of the COMMON DEVELOPMENT AND DISTRIBUTION LICENSE
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
  *
- * You should have received a copy of the
- * COMMON DEVELOPMENT AND DISTRIBUTION LICENSE (CDDL) Version 1.0
- * along with this program.  If not, see http://www.sun.com/cddl/cddl.html
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see http://www.gnu.org/licenses/gpl-3.0.
  */
 
 mb_http_output('UTF-8');
@@ -33,7 +38,6 @@ require_once('config/config.php');
 
 ## set the error reporting
 ini_set('log_errors',true);
-ini_set('error_log',PATH_SYSTEMOUT.'/error.log');
 if(DEBUG === true) {
     ini_set('display_errors',true);
 }
@@ -55,14 +59,13 @@ $i18n = new I18n();
 
 ## DB connection
 $DB = new mysqli(DB_HOST, DB_USERNAME,DB_PASSWORD, DB_NAME);
-if ($DB->connect_errno) exit('Can not connect to MySQL Server');
+if ($DB->connect_errno) exit('Can not connect to SQL Server');
 $DB->set_charset("utf8mb4");
-$DB->query("SET collation_connection = 'utf8mb4_bin'");
+$DB->query("SET collation_connection = 'utf8mb4_0900_ai_ci'");
 $driver = new mysqli_driver();
 $driver->report_mode = MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT;
 
 # default values
-$_view = 'list';
 $_year = date('Y');
 $_month = date('m');
 $_day = date('d');
@@ -70,6 +73,20 @@ $_id = '';
 $_requestDateProvided = '';
 $TemplateData = array();
 
+# valid pages
+$_validPages = array('list','entry');
+
+$_view = 'list';
+if(!empty($_GET['p'])) {
+    $_view = trim($_GET['p']);
+    $_view = Summoner::validate($_view,'nospace') ? $_view : 'list';
+
+    if(!in_array($_view,$_validPages)) {
+        $_view = "404";
+    }
+}
+
+## the following $_ are used in edit and list
 if(isset($_GET['y']) && Summoner::validate($_GET['y'], 'digit')) {
     $_year = trim($_GET['y']);
     $_requestDateProvided .= 'Y';
@@ -81,13 +98,6 @@ if(isset($_GET['m']) && Summoner::validate($_GET['m'], 'digit')) {
 if(isset($_GET['d']) && Summoner::validate($_GET['d'], 'digit')) {
     $_day = trim($_GET['d']);
     $_requestDateProvided .= '-d';
-}
-if(isset($_GET['p']) && Summoner::validate($_GET['p'], 'nospace') && $_GET['p'] == "new") {
-    $_view = 'entry';
-}
-if(isset($_GET['id']) && Summoner::validate($_GET['id'], 'shortlink',4)) {
-    $_id = trim($_GET['id']);
-    $_view = 'entry';
 }
 
 require_once 'view/'.$_view.'/'.$_view.'.php';

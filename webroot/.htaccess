@@ -1,3 +1,15 @@
+php_value post_max_size 2m
+php_value upload_max_filesize 1M
+
+<IfModule mod_headers.c>
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header set X-Content-Type-Options "nosniff"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+    Header set Cross-Origin-Resource-Policy "same-site"
+    Header set Permissions-Policy "geolocation=(), camera=(), microphone=()"
+    Header set Permissions-Policy "interest-cohort=()"
+</IfModule>
+
 <IfModule mod_rewrite.c>
 	RewriteEngine on
 
@@ -6,8 +18,9 @@
 	RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{REQUEST_FILENAME} !-d
 
-	RewriteRule  ^(\d{4})/(\d{2})/(\d{2})(|/(\S{4}))$ index.php?y=$1&m=$2&d=$3&id=$5 [L]
+	RewriteRule  ^(\d{4})/(\d{2})/(\d{2})/(\S{4})$ index.php?p=entry&y=$1&m=$2&d=$3&id=$4 [L]
+	RewriteRule  ^(\d{4})/(\d{2})/(\d{2})$ index.php?y=$1&m=$2&d=$3 [L]
 	RewriteRule  ^(\d{4})/(\d{2})$ index.php?y=$1&m=$2 [L]
 	RewriteRule  ^(\d{4})$ index.php?y=$1 [L]
-	RewriteRule  ^new$ index.php?p=new [L]
+	RewriteRule  ^new$ index.php?p=entry [L]
 </IfModule>

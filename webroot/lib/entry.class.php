@@ -2,17 +2,22 @@
 /**
  * scientia
  *
- * Copyright 2022 - 2024 Johannes Keßler
+ * Copyright 2023 - 2026 Johannes Keßler
  *
  * https://www.bananas-playground.net/projekt/scientia/
  *
- *
  * This program is free software: you can redistribute it and/or modify
- * it under the terms of the COMMON DEVELOPMENT AND DISTRIBUTION LICENSE
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
  *
- * You should have received a copy of the
- * COMMON DEVELOPMENT AND DISTRIBUTION LICENSE (CDDL) Version 1.0
- * along with this program.  If not, see http://www.sun.com/cddl/cddl.html
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see http://www.gnu.org/licenses/gpl-3.0.
  */
 
 /**
@@ -55,14 +60,14 @@ class Entry {
                         `ident` = '".$this->_DB->real_escape_string($_ident)."',
                         `body` = '".$this->_DB->real_escape_string($data)."',
                         `words` = '".$this->_DB->real_escape_string($_words)."'";
-        if(QUERY_DEBUG) error_log("[QUERY] ".__METHOD__." query: ".var_export($queryStr,true));
+        if(QUERY_DEBUG) Summoner::sysLog("[QUERY] ".__METHOD__." query: ".Summoner::cleanForLog($queryStr));
 
         try {
             $this->_DB->query($queryStr);
             $ret = $_ident;
         }
         catch(Exception $e) {
-            error_log("[ERROR] ".__METHOD__." catch: ".$e->getMessage());
+            Summoner::sysLog("[ERROR] ".__METHOD__." catch: ".Summoner::cleanForLog($e->getMessage()));
         }
 
         return $ret;
@@ -85,7 +90,7 @@ class Entry {
                             FROM `".DB_PREFIX."_entry`
                             WHERE `ident` = '".$this->_DB->real_escape_string($id)."'
                                 AND `date` = '".$this->_DB->real_escape_string($y.'-'.$m.'-'.$d)."'";
-            if(QUERY_DEBUG) error_log("[QUERY] ".__METHOD__." query: ".var_export($queryStr,true));
+            if(QUERY_DEBUG) Summoner::sysLog("[QUERY] ".__METHOD__." query: ".Summoner::cleanForLog($queryStr));
             try {
                 $query = $this->_DB->query($queryStr);
                 if($query !== false && $query->num_rows > 0) {
@@ -93,7 +98,36 @@ class Entry {
                 }
             }
             catch(Exception $e) {
-                error_log("[ERROR] ".__METHOD__." catch: ".$e->getMessage());
+                Summoner::sysLog("[ERROR] ".__METHOD__." catch: ".Summoner::cleanForLog($e->getMessage()));
+            }
+        }
+
+        return $ret;
+    }
+
+    /**
+     * Load an entry by given $id.
+     * Used by get api
+     *
+     * @param string $id Id of the entry
+     * @return array
+     */
+    public function loadById(string $id): array {
+        $ret = array();
+
+        if(!empty($id)) {
+            $queryStr = "SELECT `ident`,`date`,`body`
+                            FROM `".DB_PREFIX."_entry`
+                            WHERE `ident` = '".$this->_DB->real_escape_string($id)."'";
+            if(QUERY_DEBUG) Summoner::sysLog("[QUERY] ".__METHOD__." query: ".Summoner::cleanForLog($queryStr));
+            try {
+                $query = $this->_DB->query($queryStr);
+                if($query !== false && $query->num_rows > 0) {
+                    $ret = $query->fetch_assoc();
+                }
+            }
+            catch(Exception $e) {
+                Summoner::sysLog("[ERROR] ".__METHOD__." catch: ".Summoner::cleanForLog($e->getMessage()));
             }
         }
 
@@ -116,13 +150,13 @@ class Entry {
                             `body` = '".$this->_DB->real_escape_string($data)."',
                             `words` = '".$this->_DB->real_escape_string($_words)."'
                             WHERE `ident` = '".$this->_DB->real_escape_string($id)."'";
-            if(QUERY_DEBUG) error_log("[QUERY] ".__METHOD__." query: ".var_export($queryStr,true));
+            if(QUERY_DEBUG) Summoner::sysLog("[QUERY] ".__METHOD__." query: ".Summoner::cleanForLog($queryStr));
             try {
                 $this->_DB->query($queryStr);
                 $ret = $id;
             }
             catch(Exception $e) {
-                error_log("[ERROR] ".__METHOD__." catch: ".$e->getMessage());
+                Summoner::sysLog("[ERROR] ".__METHOD__." catch: ".Summoner::cleanForLog($e->getMessage()));
             }
         }
 
@@ -141,14 +175,57 @@ class Entry {
         if(!empty($id)) {
             $queryStr = "DELETE FROM `".DB_PREFIX."_entry`
                             WHERE `ident` = '".$this->_DB->real_escape_string($id)."'";
-            if(QUERY_DEBUG) error_log("[QUERY] ".__METHOD__." query: ".var_export($queryStr,true));
+            if(QUERY_DEBUG) Summoner::sysLog("[QUERY] ".__METHOD__." query: ".Summoner::cleanForLog($queryStr));
             try {
                 $this->_DB->query($queryStr);
                 $ret = true;
             }
             catch(Exception $e) {
-                error_log("[ERROR] ".__METHOD__." catch: ".$e->getMessage());
+                Summoner::sysLog("[ERROR] ".__METHOD__." catch: ".Summoner::cleanForLog($e->getMessage()));
             }
+        }
+
+        return $ret;
+    }
+
+    /**
+     * Get all entries which match the specified options
+     * Body is trimmed to the first 100 chars
+     *
+     * @param String $searchTerm
+     * @param String $intervalStart
+     * @param String $intervalEnd
+     * @param int $limit
+     * @return array
+     */
+    public function list(string $searchTerm='', string $intervalStart='', string $intervalEnd='', int $limit=100): array {
+        $ret = array();
+
+        $queryStr = "SELECT e.ident, e.date, SUBSTRING(e.body,1,100) AS body 
+                    FROM `".DB_PREFIX."_entry` AS e ";
+        $queryWhere = array();
+        if(!empty($intervalStart) || !empty($intervalEnd) || !empty($searchTerm)) {
+            if(!empty($intervalStart) && !empty($intervalEnd)) {
+                $queryWhere[] = "(e.date BETWEEN '".$intervalStart."' AND '".$intervalEnd."')";
+            }
+            if(!empty($searchTerm)) {
+                $queryWhere[] = "MATCH(e.words) AGAINST('".$this->_DB->real_escape_string($searchTerm)."' IN NATURAL LANGUAGE MODE)";
+            }
+        }
+        if(!empty($queryWhere)) {
+            $queryStr .= "WHERE ".implode(" AND ",$queryWhere);
+        }
+
+        $queryStr .= " ORDER BY `created` DESC";
+        $queryStr .= " LIMIT $limit";
+
+        if(QUERY_DEBUG) Summoner::sysLog("[QUERY] ".__METHOD__." query: ".Summoner::cleanForLog($queryStr));
+        try {
+            $query = $this->_DB->query($queryStr);
+            $ret = $query->fetch_all(MYSQLI_ASSOC);
+        }
+        catch(Exception $e) {
+            Summoner::sysLog("[ERROR] ".__METHOD__." catch: ".Summoner::cleanForLog($e->getMessage()));
         }
 
         return $ret;
@@ -159,7 +236,6 @@ class Entry {
      *
      * @param $data string
      * @return array
-     * @todo ignores
      *
      */
     private function _words(string $data): array {
