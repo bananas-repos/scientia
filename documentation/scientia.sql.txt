@@ -1,4 +1,4 @@
-CREATE TABLE `sc_entry` (
+CREATE TABLE `#REPLACE_ME#_entry` (
   `ident` char(4) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_bin NOT NULL,
   `date` date NOT NULL,
   `created` datetime NOT NULL,

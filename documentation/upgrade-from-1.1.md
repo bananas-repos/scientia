@@ -25,9 +25,15 @@ Remember to update any client you have to this URL change.
 
 Run the following SQL to alter your existing database.
 
+Replace `#REPLACE_ME#` with your `DB_PREFIX` setting.
+
+**Attention**
+
+If you use MariaDB, replace `utf8mb4_0900_ai_ci` with `utf8mb4_unicode_520_ci`
+
 ```
-ALTER TABLE `sc_entry` CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
-ALTER TABLE `sc_entry` CHANGE `ident` `ident` CHAR(4) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_bin NOT NULL;
-ALTER TABLE `sc_entry` CHANGE `words` `words` TEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL;
-ALTER TABLE `sc_entry` CHANGE `body` `body` TEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL;
+ALTER TABLE `#REPLACE_ME#_entry` CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+ALTER TABLE `#REPLACE_ME#_entry` CHANGE `ident` `ident` CHAR(4) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_bin NOT NULL;
+ALTER TABLE `#REPLACE_ME#_entry` CHANGE `words` `words` TEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL;
+ALTER TABLE `#REPLACE_ME#_entry` CHANGE `body` `body` TEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL;
 ```
