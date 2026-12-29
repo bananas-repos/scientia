@@ -1,4 +1,4 @@
-1.x Eos -
+1.2 Eos - 2026-12-29
     + Config change. Important breaking changes. See upgrade-from-1.1.md for more details.
     + Added: Simple page title to see where it is at.
     + Fixed: Search. Works now everywhere.
